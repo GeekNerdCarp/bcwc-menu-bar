@@ -1,43 +1,30 @@
-import AppKit
 import SwiftUI
 
-// Look and feel borrowed from the site: sky photography behind frosted glass panels,
-// one bright accent, and rounded numerals.
+// Look and feel taken from bcwc.cloud's dark theme: a near-black page, grey cards with a
+// hairline edge, SF numerals, white pill selection, and the site's system-colour accents.
 enum Theme {
-    static let accent = Color(red: 0.39, green: 0.71, blue: 1.0)
-    static let ok = Color(red: 0.19, green: 0.82, blue: 0.35)
-    static let alert = Color(red: 1.0, green: 0.27, blue: 0.23)
-    static let amber = Color(red: 1.0, green: 0.71, blue: 0.28)
-    static let card = RoundedRectangle(cornerRadius: 16, style: .continuous)
-
-    // Scene photo for the current condition, matching the site's sky photography.
-    static func scene(code: Int?, isDay: Bool?) -> NSImage? {
-        let day = isDay ?? true
-        let family: String
-        switch code ?? -1 {
-        case 0, 1: family = "clear"
-        case 2: family = "cloud"
-        case 3: family = "overcast"
-        case 45, 48: family = "fog"
-        case 51...67, 80...82: family = "rain"
-        case 71...77, 85, 86: family = "winter"
-        case 95...99: family = "storm"
-        default: family = "cloud"
-        }
-        let name = "\(family)-\(day ? "day" : "night")"
-        guard let url = Bundle.main.url(forResource: name, withExtension: "jpg", subdirectory: "scenes") else { return nil }
-        return NSImage(contentsOf: url)
-    }
+    static let page = Color(red: 0.043, green: 0.043, blue: 0.047)      // #0b0b0c
+    static let cardFill = Color(red: 0.110, green: 0.110, blue: 0.118)  // #1c1c1e
+    static let soft = Color(red: 0.173, green: 0.173, blue: 0.180)      // #2c2c2e
+    static let ink = Color(red: 0.961, green: 0.961, blue: 0.969)       // #f5f5f7
+    static let onInk = Color(red: 0.114, green: 0.114, blue: 0.118)     // #1d1d1f
+    static let sub = Color(red: 0.631, green: 0.631, blue: 0.647)       // #a1a1a6
+    static let accent = Color(red: 0.353, green: 0.663, blue: 1.0)      // #5aa9ff
+    static let ok = Color(red: 0.188, green: 0.820, blue: 0.345)        // #30d158
+    static let alert = Color(red: 1.0, green: 0.420, blue: 0.380)       // #ff6b61
+    static let amber = Color(red: 1.0, green: 0.702, blue: 0.251)       // #ffb340
+    static let radius: CGFloat = 18
+    static let card = RoundedRectangle(cornerRadius: radius, style: .continuous)
 }
 
 extension View {
-    // Frosted glass panel with a hairline edge, as on the site's cards.
+    // Card surface as on the site: a solid grey panel with a faint white hairline edge.
     func glassCard(padding: CGFloat = 12) -> some View {
         self
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.ultraThinMaterial, in: Theme.card)
-            .overlay(Theme.card.stroke(Color.white.opacity(0.12), lineWidth: 0.8))
+            .background(Theme.cardFill, in: Theme.card)
+            .overlay(Theme.card.stroke(Color.white.opacity(0.10), lineWidth: 0.5))
     }
 }
 

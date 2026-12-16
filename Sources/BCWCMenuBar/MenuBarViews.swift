@@ -41,7 +41,8 @@ struct PanelView: View {
             resizeGrip
         }
         .frame(width: 380)
-        .background(.regularMaterial)
+        .background(Theme.page)
+        .preferredColorScheme(.dark)
         .onChange(of: tab) { newTab in
             if newTab != .radar { radar.stop() }
             if newTab == .radar { Task { await radar.loadIfNeeded() } }
@@ -54,82 +55,77 @@ struct PanelView: View {
 
     private var header: some View {
         let w = store.snapshot?.weather
-        return ZStack(alignment: .bottomLeading) {
-            Group {
-                if let image = Theme.scene(code: w?.weatherCode, isDay: store.isDay) {
-                    Image(nsImage: image).resizable().scaledToFill()
-                } else {
-                    LinearGradient(colors: [Color(red: 0.12, green: 0.2, blue: 0.4), Color(red: 0.96, green: 0.65, blue: 0.08)],
-                                   startPoint: .top, endPoint: .bottom)
-                }
-            }
-            .frame(height: 150)
-            .clipped()
-            LinearGradient(colors: [.black.opacity(0.0), .black.opacity(0.6)], startPoint: .top, endPoint: .bottom)
-            HStack(alignment: .bottom, spacing: 10) {
-                VStack(alignment: .leading, spacing: 0) {
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Brown County, Ohio")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(Theme.sub)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(Theme.soft, in: Capsule())
                     Menu {
                         ForEach(Towns.all) { town in
                             Button(town.name) { store.selectTown(town.id) }
                         }
                     } label: {
-                        Text(((w?.townName ?? Towns.name(for: store.townID))).uppercased() + "  ⌄")
-                            .font(.system(size: 11, weight: .semibold, design: .rounded))
-                            .tracking(1.2)
-                            .foregroundStyle(.white.opacity(0.85))
+                        Text((w?.townName ?? Towns.name(for: store.townID)) + "  ⌄")
+                            .font(.system(size: 22, weight: .bold))
+                            .foregroundStyle(Theme.ink)
                     }
                     .menuStyle(.borderlessButton)
                     .fixedSize()
-                    Text(store.temperatureText)
-                        .font(.system(size: 60, weight: .ultraLight, design: .rounded))
-                        .monospacedDigit()
-                        .foregroundStyle(.white)
-                    Text(Presentation.label(w?.weatherCode))
-                        .font(.system(size: 14, weight: .medium, design: .rounded))
-                        .foregroundStyle(.white)
-                    Text("Feels \(Presentation.degrees(w?.apparentTemperatureF))  ·  H \(Presentation.degrees(w?.temperatureMaxF))  L \(Presentation.degrees(w?.temperatureMinF))")
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.85))
                 }
                 Spacer(minLength: 0)
                 Image(systemName: store.symbol)
-                    .font(.system(size: 46))
+                    .font(.system(size: 40))
                     .symbolRenderingMode(.multicolor)
-                    .shadow(color: .black.opacity(0.3), radius: 6, y: 2)
             }
-            .padding(16)
+            Text(store.temperatureText)
+                .font(.system(size: 72, weight: .semibold))
+                .tracking(-3)
+                .monospacedDigit()
+                .foregroundStyle(Theme.ink)
+            Text(Presentation.label(w?.weatherCode))
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Theme.ink)
+            Text("Feels \(Presentation.degrees(w?.apparentTemperatureF))  ·  H \(Presentation.degrees(w?.temperatureMaxF))  L \(Presentation.degrees(w?.temperatureMinF))")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(Theme.sub)
         }
-        .frame(height: 150)
+        .padding(.horizontal, 18)
+        .padding(.top, 16)
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: Tabs
 
     private var tabBar: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 4) {
             ForEach(PanelTab.allCases) { t in
                 Button {
                     withAnimation(.easeInOut(duration: 0.15)) { tab = t }
                 } label: {
                     VStack(spacing: 3) {
                         Image(systemName: t.symbol)
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.system(size: 15, weight: .semibold))
                         Text(t.label)
-                            .font(.system(size: 10, weight: .medium, design: .rounded))
+                            .font(.system(size: 11, weight: .medium))
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .foregroundStyle(tab == t ? Theme.accent : .secondary)
-                    .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(tab == t ? Theme.accent.opacity(0.16) : .clear)
-                    )
+                    .padding(.vertical, 7)
+                    .foregroundStyle(tab == t ? Theme.onInk : Theme.sub)
+                    .background(Capsule().fill(tab == t ? Theme.ink : .clear))
                 }
                 .buttonStyle(.plain)
                 .help(t.label)
                 .accessibilityLabel(t.label)
             }
         }
-        .padding(.horizontal, 12)
+        .padding(4)
+        .background(Theme.cardFill, in: Capsule())
+        .padding(.horizontal, 14)
         .padding(.vertical, 8)
     }
 
@@ -151,7 +147,7 @@ struct PanelView: View {
                     .padding(12)
                 } else {
                     Text(store.errorMessage ?? "Loading the latest conditions…")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.sub)
                         .padding(16)
                 }
             }
@@ -169,17 +165,17 @@ struct PanelView: View {
             if alerts.isEmpty {
                 Label("No active NWS alerts", systemImage: "checkmark.seal.fill")
                     .foregroundStyle(Theme.ok)
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .font(.system(size: 13, weight: .semibold))
                 Text("Brown County · \(Presentation.clockText(store.snapshot?.fetchedAt.ISO8601Format()))")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(Theme.sub)
             } else {
                 ForEach(alerts) { alert in
                     VStack(alignment: .leading, spacing: 2) {
                         Label(alert.event, systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(Theme.alert)
-                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .font(.system(size: 13, weight: .semibold))
                         if let headline = alert.headline { Text(headline).font(.caption) }
-                        Text("Expires \(Presentation.clockText(alert.endsAt))").font(.caption).foregroundStyle(.secondary)
+                        Text("Expires \(Presentation.clockText(alert.endsAt))").font(.caption).foregroundStyle(Theme.sub)
                     }
                 }
             }
@@ -189,17 +185,17 @@ struct PanelView: View {
 
     private func hourlyStrip(_ hours: [HourPoint]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("NEXT 6 HOURS").font(.system(size: 10, weight: .semibold, design: .rounded)).tracking(1).foregroundStyle(.secondary)
+            Text("Next 6 hours").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.ink)
             HStack(spacing: 0) {
                 ForEach(Array(hours.prefix(6).enumerated()), id: \.offset) { _, h in
                     VStack(spacing: 4) {
-                        Text(Presentation.hourText(h.time)).font(.system(size: 10, design: .rounded)).foregroundStyle(.secondary)
+                        Text(Presentation.hourText(h.time)).font(.system(size: 10)).foregroundStyle(Theme.sub)
                         Image(systemName: Presentation.symbol(code: h.weatherCode, isDay: h.isDay))
                             .symbolRenderingMode(.multicolor)
                             .font(.system(size: 15))
-                        Text(Presentation.degrees(h.temperatureF)).font(.system(size: 12, weight: .medium, design: .rounded)).monospacedDigit()
+                        Text(Presentation.degrees(h.temperatureF)).font(.system(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(Theme.ink)
                         Text(Presentation.number(h.precipitationProbabilityPct, "%"))
-                            .font(.system(size: 10, design: .rounded)).foregroundStyle(Theme.accent)
+                            .font(.system(size: 10)).foregroundStyle(Theme.accent)
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -236,23 +232,23 @@ struct PanelView: View {
     }
 
     private func stat(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(label.uppercased()).font(.system(size: 9, weight: .semibold, design: .rounded)).tracking(0.8).foregroundStyle(.secondary)
-            Text(value).font(.system(size: 13, weight: .medium, design: .rounded)).monospacedDigit()
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.sub)
+            Text(value).font(.system(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(Theme.ink)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func forecastList(_ periods: [ForecastPeriod]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("NWS FORECAST").font(.system(size: 10, weight: .semibold, design: .rounded)).tracking(1).foregroundStyle(.secondary)
+            Text("NWS forecast").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.ink)
             ForEach(Array(periods.prefix(6))) { p in
                 HStack {
-                    Text(p.name).font(.system(size: 12, weight: .medium, design: .rounded)).frame(width: 88, alignment: .leading)
+                    Text(p.name).font(.system(size: 12, weight: .medium)).frame(width: 88, alignment: .leading)
                     Text(p.shortForecast ?? "").font(.system(size: 12)).lineLimit(1)
                     Spacer(minLength: 4)
                     Text(Presentation.degrees(p.temperature))
-                        .font(.system(size: 12, weight: .semibold, design: .rounded)).monospacedDigit()
+                        .font(.system(size: 12, weight: .semibold)).monospacedDigit()
                 }
             }
         }
@@ -265,10 +261,10 @@ struct PanelView: View {
             Text(radar?.availability == "available"
                  ? "Radar · \(radar?.provider ?? "RainViewer")\(radar?.timingVerified == true ? " · frame time verified" : "")"
                  : "Radar status unavailable")
-                .font(.system(size: 12, design: .rounded))
+                .font(.system(size: 12))
             Spacer(minLength: 0)
         }
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Theme.sub)
         .glassCard(padding: 10)
     }
 
@@ -277,7 +273,7 @@ struct PanelView: View {
     // Drag the grip to make the tab area taller or shorter. Clamped so the panel stays usable.
     private var resizeGrip: some View {
         Capsule()
-            .fill(.secondary.opacity(0.5))
+            .fill(Theme.sub.opacity(0.5))
             .frame(width: 44, height: 5)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
@@ -308,8 +304,8 @@ struct PanelView: View {
             Button("Check for Updates…") { updater.checkForUpdates() }
                 .buttonStyle(.borderless)
         }
-        .font(.system(size: 10, design: .rounded))
-        .foregroundStyle(.secondary)
+        .font(.system(size: 10))
+        .foregroundStyle(Theme.sub)
         .padding(.horizontal, 14)
         .padding(.bottom, 8)
     }
@@ -319,7 +315,7 @@ struct PanelView: View {
     private var footer: some View {
         HStack(spacing: 10) {
             Text(store.errorMessage ?? "Updated \(Presentation.clockText(store.snapshot?.weather.observedAt))")
-                .font(.system(size: 10, design: .rounded)).foregroundStyle(.secondary).lineLimit(2)
+                .font(.system(size: 10)).foregroundStyle(Theme.sub).lineLimit(2)
             Spacer(minLength: 0)
             Button { Task { await store.refresh() } } label: {
                 Image(systemName: "arrow.clockwise")
@@ -328,9 +324,9 @@ struct PanelView: View {
             .help("Refresh now")
             .disabled(store.isRefreshing)
             Link("bcwc.cloud", destination: URL(string: "https://www.bcwc.cloud")!)
-                .font(.system(size: 11, design: .rounded))
+                .font(.system(size: 11))
             Button("Quit") { NSApplication.shared.terminate(nil) }
-                .font(.system(size: 11, design: .rounded))
+                .font(.system(size: 11))
                 .buttonStyle(.borderless)
         }
         .padding(.horizontal, 14)
