@@ -1,4 +1,5 @@
 import Foundation
+import WidgetKit
 
 // Holds the latest snapshot and refreshes it on a steady schedule.
 @MainActor
@@ -34,6 +35,8 @@ final class WeatherStore: ObservableObject {
         guard Towns.all.contains(where: { $0.id == id }), id != townID else { return }
         townID = id
         UserDefaults.standard.set(id, forKey: "selectedTown")
+        // The desktop widget reads this setting; ask macOS to redraw it for the new town.
+        WidgetCenter.shared.reloadAllTimelines()
         snapshot = nil
         Task { await refresh() }
     }

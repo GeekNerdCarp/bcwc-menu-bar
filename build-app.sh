@@ -35,6 +35,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </dict>
 </plist>
 PLIST
+# The desktop widget (WidgetKit extension) goes in Contents/PlugIns.
+Widget/build-widget.sh "$APP"
 # Sign inside-out with the Developer ID and hardened runtime, which notarization requires.
 # Falls back to ad-hoc signing when SIGN_ID is set to "-".
 SIGN_ID="${SIGN_ID:-Developer ID Application: Matthew Carpenter (VBZR4H3CRQ)}"
@@ -47,6 +49,7 @@ for item in "$FW"/Versions/B/XPCServices/*.xpc "$FW/Versions/B/Updater.app" "$FW
     [ -e "$item" ] && codesign --force --options runtime --timestamp --sign "$SIGN_ID" "$item"
 done
 codesign --force --options runtime --timestamp --sign "$SIGN_ID" "$FW"
+codesign --force --options runtime --timestamp --entitlements Widget/BCWCWidget.entitlements --sign "$SIGN_ID" "$SIGNED/Contents/PlugIns/BCWCWidget.appex"
 codesign --force --options runtime --timestamp --sign "$SIGN_ID" "$SIGNED"
 codesign --verify --deep --strict "$SIGNED"
 rm -rf "$APP"
